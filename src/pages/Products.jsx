@@ -1,71 +1,53 @@
-import { useEffect, useRef, useState} from 'react'
-import { useCart } from '../context/CartContext'
-import { Button } from '../components/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../components/ui/card'
-
+import { useEffect, useRef, useState } from "react";
+import { useLoaderData, Link } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+import { Button } from "../components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
 
 const Products = () => {
-  const { addToCart } = useCart()
-  const [query, setQuery] = useState('')
-  const [allProducts, setAllProducts] = useState([])
-  const [results, setResults] = useState([])
-  const inputRef = useRef(null)
-  const typingTimeoutRef = useRef(null)
+  const { addToCart } = useCart();
+  const allProducts = useLoaderData(); 
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState(allProducts);
+  const inputRef = useRef(null);
+  const typingTimeoutRef = useRef(null);
 
   useEffect(() => {
-    inputRef.current?.focus()
-  }, [])
+    inputRef.current?.focus();
+  }, []);
 
   useEffect(() => {
-    let cancelled = false
-    async function load() {
-      try {
-        const res = await fetch('https://fakestoreapi.com/products')
-        const data = await res.json()
-        const mapped = Array.isArray(data)
-          ? data.map(p => ({
-              id: p.id,
-              title: p.title,
-              name: p.title,
-              price: p.price,
-              description: p.description,
-              category: p.category,
-              image: p.image,
-            }))
-          : []
-        if (!cancelled) {
-          setAllProducts(mapped)
-          setResults(mapped)
-        }
-      } catch {
-        if (!cancelled) {
-          setAllProducts([])
-          setResults([])
-        }
-      }
-    }
-    load()
-    return () => { cancelled = true }
-  }, [])
+    setResults(allProducts);
+  }, [allProducts]);
 
-  // Debounced search when user stops typing
   useEffect(() => {
     if (typingTimeoutRef.current) {
-      clearTimeout(typingTimeoutRef.current)
+      clearTimeout(typingTimeoutRef.current);
     }
     typingTimeoutRef.current = setTimeout(() => {
-      const q = query.trim().toLowerCase()
+      const q = query.trim().toLowerCase();
       if (!q) {
-        setResults(allProducts)
-        return
+        setResults(allProducts);
+        return;
       }
-      setResults(allProducts.filter(p => (p.title || p.name || '').toLowerCase().includes(q)))
-    }, 400)
+      setResults(
+        allProducts.filter((p) =>
+          (p.title || p.name || "").toLowerCase().includes(q)
+        )
+      );
+    }, 400);
 
     return () => {
-      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
-    }
-  }, [query, allProducts])
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    };
+  }, [query, allProducts]);
 
   return (
     <section>
@@ -81,28 +63,50 @@ const Products = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        {results.map(p => (
+        {results.map((p) => (
           <Card key={p.id}>
             <CardHeader>
-              <CardTitle>{p.title || p.name}</CardTitle>
+              <Link to={`/products/${p.id}`} className="hover:underline">
+                <CardTitle>{p.title || p.name}</CardTitle>
+              </Link>
               <CardDescription>${Number(p.price).toFixed(2)}</CardDescription>
             </CardHeader>
             <CardContent>
               {p.image ? (
-                <img src={p.image} alt={p.title} className="w-full h-40 object-contain" />
+                <Link to={`/products/${p.id}`}>
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className="w-full h-40 object-contain cursor-pointer hover:opacity-80 transition-opacity"
+                  />
+                </Link>
               ) : null}
             </CardContent>
             <CardFooter>
-              <Button onClick={() => addToCart({ id: p.id, name: p.title || p.name, price: p.price, image: p.image })}>Add to Cart</Button>
+              <Button
+                onClick={() =>
+                  addToCart({
+                    id: p.id,
+                    name: p.title ,
+                    price: p.price,
+                    image: p.image,
+                  })
+                }
+                className="cursor-pointer"
+              >
+                Add to Cart
+              </Button>
             </CardFooter>
           </Card>
         ))}
         {!results.length && (
-          <p className="col-span-full text-center text-neutral-600 dark:text-neutral-400">No products found.</p>
+          <p className="col-span-full text-center text-neutral-600 dark:text-neutral-400">
+            No products found.
+          </p>
         )}
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default Products
+export default Products;
