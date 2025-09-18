@@ -1,3 +1,4 @@
+
 export async function productsLoader() {
   try {
     const res = await fetch('https://fakestoreapi.com/products')
@@ -15,5 +16,23 @@ export async function productsLoader() {
       : []
   } catch {
     return []
+  }
+}
+
+export async function singleProductLoader({ params }) {
+  try {
+    const res = await fetch(`https://fakestoreapi.com/products/${params.id}`)
+    const data = await res.json()
+    return {
+      id: data.id,
+      title: data.title,
+      name: data.title,
+      price: data.price,
+      description: data.description,
+      category: data.category,
+      image: data.image,
+    }
+  } catch {
+    return null
   }
 }

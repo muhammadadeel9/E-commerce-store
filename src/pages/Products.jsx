@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useLoaderData } from "react-router-dom";
+import { useLoaderData, Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { Button } from "../components/ui/button";
 import {
@@ -66,16 +66,20 @@ const Products = () => {
         {results.map((p) => (
           <Card key={p.id}>
             <CardHeader>
-              <CardTitle>{p.title || p.name}</CardTitle>
+              <Link to={`/products/${p.id}`} className="hover:underline">
+                <CardTitle>{p.title || p.name}</CardTitle>
+              </Link>
               <CardDescription>${Number(p.price).toFixed(2)}</CardDescription>
             </CardHeader>
             <CardContent>
               {p.image ? (
-                <img
-                  src={p.image}
-                  alt={p.title}
-                  className="w-full h-40 object-contain"
-                />
+                <Link to={`/products/${p.id}`}>
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className="w-full h-40 object-contain cursor-pointer hover:opacity-80 transition-opacity"
+                  />
+                </Link>
               ) : null}
             </CardContent>
             <CardFooter>

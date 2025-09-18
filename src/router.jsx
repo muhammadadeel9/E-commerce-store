@@ -2,8 +2,9 @@ import { createBrowserRouter } from 'react-router-dom'
 import App from './App'
 import Home from './pages/Home'
 import Products from './pages/Products'
+import ProductDetail from './pages/ProductDetail'
 import Cart from './pages/Cart'
-import { productsLoader } from './api/products'
+import { productsLoader, singleProductLoader } from './api/products'
 
 export const router = createBrowserRouter([
   {
@@ -18,6 +19,11 @@ export const router = createBrowserRouter([
         path: 'products',
         element: <Products />,
         loader: productsLoader
+      },
+      {
+        path: 'products/:id',
+        element: <ProductDetail />,
+        loader: singleProductLoader
       },
       {
         path: 'cart',
