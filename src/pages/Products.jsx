@@ -13,7 +13,7 @@ import {
 
 const Products = () => {
   const { addToCart } = useCart();
-  const allProducts = useLoaderData(); // Get data from router loader
+  const allProducts = useLoaderData(); 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState(allProducts);
   const inputRef = useRef(null);
